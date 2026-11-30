@@ -21,12 +21,46 @@ Four-ship sample day (`2026-08-04`). Click **01–06** under Replay process, or 
 
 | Stage | What you see |
 | --- | --- |
-| 01 Empty board | Sorties planned; executable 0%; next action = missing tail |
-| 02 Tails | Primary aircraft on each line |
-| 03 Loadouts | A/A · A/G · A/A · SEAD templates |
-| 04 Crew | Pilot + WSO on every jet; still not executable |
-| 05 Crew-ready | Executable 100% |
-| 06 Launch | Lead elements airborne |
+| 01 Empty board | Sorties planned; executable 0%; next action = missing tail<br><br>![Stage 01 — empty board](docs/images/demo/01-empty-board.png) |
+| 02 Tails | Primary aircraft on each line<br><br>![Stage 02 — tails assigned](docs/images/demo/02-tails-assigned.png) |
+| 03 Loadouts | A/A · A/G · A/A · SEAD templates<br><br>![Stage 03 — loadouts applied](docs/images/demo/03-loadouts-applied.png) |
+| 04 Crew | Pilot + WSO on every jet; still not executable<br><br>![Stage 04 — crew filled](docs/images/demo/04-crew-filled.png) |
+| 05 Crew-ready | Executable 100%<br><br>![Stage 05 — crew-ready](docs/images/demo/05-crew-ready.png) |
+| 06 Launch | Lead elements airborne<br><br>![Stage 06 — launched](docs/images/demo/06-launched.png) |
+
+**Demo replay flow** (Svelte calls `/api/*`, proxied to FastAPI on `:8000`):
+
+```mermaid
+sequenceDiagram
+  actor User
+  participant UI as Svelte dashboard
+  participant API as FastAPI
+  participant DB as SQLite
+
+  Note over UI,API: onMount — load board + demo buttons
+  UI->>API: GET /demo/stages
+  API-->>UI: [{ id, title }, …]
+  par initial data
+    UI->>API: GET /sorties
+    UI->>API: GET /aircraft
+    UI->>API: GET /aircrew
+    UI->>API: GET /metrics
+  end
+  API->>DB: read sorties, aircraft, crew
+  API-->>UI: board rows + metrics summary
+
+  User->>UI: Replay process 01–06
+  UI->>API: POST /demo/stages/{stage_id}
+  API->>DB: re-seed + apply DEMO_STAGES snapshot
+  API-->>UI: { ok, id, title }
+  par refresh after stage
+    UI->>API: GET /sorties
+    UI->>API: GET /aircraft
+    UI->>API: GET /aircrew
+    UI->>API: GET /metrics
+  end
+  API-->>UI: updated funnel, executable %, board
+```
 
 Sample data + stages: [`backend/sample_data.py`](backend/sample_data.py)  
 Unit tests: `cd backend && python -m unittest test_metrics test_buildup -v`
