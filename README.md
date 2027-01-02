@@ -65,6 +65,8 @@ sequenceDiagram
 Sample data + stages: [`backend/sample_data.py`](backend/sample_data.py)  
 Unit tests: `cd backend && python -m unittest test_metrics test_buildup -v`
 
+Gherkin (`openspec/squadron-scheduler.feature` readiness scenario): `cd backend && pip install -r requirements-dev.txt && pytest -q --gherkin-terminal-reporter features/`
+
 ## Architecture
 
 ```mermaid
