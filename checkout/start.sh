@@ -44,17 +44,14 @@ ensure_deps() {
 ensure_deps
 
 export API_PORT PORT
-(
-  cd "$REPO_ROOT/backend"
-  exec "$REPO_ROOT/backend/.venv/bin/python" -m uvicorn main:app \
-    --host 127.0.0.1 --port "$API_PORT"
-) >>"$CHECKOUT_ARTIFACTS/api.log" 2>&1 &
+setsid bash -c 'cd "$1" && exec "$2" -m uvicorn main:app --host 127.0.0.1 --port "$3"' \
+  _ "$REPO_ROOT/backend" "$REPO_ROOT/backend/.venv/bin/python" "$API_PORT" \
+  >>"$CHECKOUT_ARTIFACTS/api.log" 2>&1 &
 record_pid "$!"
 
-(
-  cd "$REPO_ROOT/frontend"
-  npm run dev -- --host 127.0.0.1 --port "$PORT" --strictPort
-) >>"$CHECKOUT_ARTIFACTS/ui.log" 2>&1 &
+setsid bash -c "cd \"\$1\" && exec npm run dev -- --host 127.0.0.1 --port \"\$2\" --strictPort" \
+  _ "$REPO_ROOT/frontend" "$PORT" \
+  >>"$CHECKOUT_ARTIFACTS/ui.log" 2>&1 &
 record_pid "$!"
 
 wait_for_port "$API_PORT" 45
